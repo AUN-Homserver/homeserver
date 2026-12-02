@@ -76,6 +76,11 @@
       "automergeStrategy": "merge-commit"
     },
     {
+      "description": "AdGuard Home ab v1.0: laut AdGuard dürfen auch Minor-Versionen inkompatible Änderungen bringen (neues Release-Modell), daher kein Automerge, der Nutzer entscheidet. Steht nach der Automerge-Regel, damit sie gewinnt",
+      "matchDepNames": ["docker.io/adguard/adguardhome"],
+      "automerge": false
+    },
+    {
       "description": "Eigene Images (Recommendarr, PS2GameManager) ohne Wochenplan: neue Versionen kommen beim nächsten Renovate-Lauf statt erst am Montag. Arcane meldet sie nicht, weil es nur den laufenden Tag prüft",
       "matchDepNames": ["ghcr.io/d-a-w-n/**", "ghcr.io/aun-homserver/**"],
       "schedule": ["at any time"]
