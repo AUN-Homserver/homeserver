@@ -318,13 +318,17 @@
   ansible.builtin.command: docker exec recyclarr recyclarr sync
   when: stacks_recyclarr_config.changed or stacks_recyclarr_secrets.changed # noqa no-handler
   register: stacks_recyclarr_sync
+  # die CLI spricht mit dem Server im Container (Recyclarr 9), der kurz nach dem Start noch nicht antwortet
+  until: stacks_recyclarr_sync.rc == 0
+  retries: 6
+  delay: 10
   changed_when: true
   # eine fehlerhafte eigene Konfiguration darf das Setup nicht abbrechen, die TRaSH-Vorlage schon
   failed_when: stacks_recyclarr_sync.rc != 0 and not (recyclarr_eigene_config | bool)
 
 - name: Hinweis, wenn die eigene Recyclarr-Konfiguration nicht synchronisiert
   ansible.builtin.debug:
-    msg: "recyclarr sync mit der eigenen recyclarr.yml fehlgeschlagen. Prüfen: docker exec recyclarr recyclarr sync --preview"
+    msg: "recyclarr sync mit der eigenen recyclarr.yml fehlgeschlagen, ungültig? Fehler zeigt: docker logs recyclarr"
   when: stacks_recyclarr_sync.rc | default(0) != 0
 
 # --- Bazarr (Untertitel) -----------------------------------------------------------

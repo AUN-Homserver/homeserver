@@ -20,6 +20,7 @@
     stacks_beszel_email: "{{ admin_user }}@{{ domain }}"
     stacks_arcane_encryption_key: x
     stacks_arcane_jwt_secret: x
+    stacks_recyclarr_api_key: x
     network_tailscale_state: Running
     stacks_ps2_gid: "1001"
   tasks:
