@@ -28,9 +28,12 @@ const seite = await kontext.newPage();
 // Setup (ohne cockpit-storaged usw.) gelegentlich einen eigenen Fehler
 let eigeneSeite = false;
 seite.on("pageerror", e => eigeneSeite && fehler.push(`pageerror (${new Date().toISOString()}): ${e.name}: ${e.message}\n${e.stack || ""}`));
-// 401 gehört zur Anmeldeseite von Cockpit (Abfrage vor dem Login), kein Fehler der Seite
+// 401 gehört zur Anmeldeseite von Cockpit (Abfrage vor dem Login), kein Fehler der Seite.
+// „unload is not allowed“ meldet Chrome seit dem Runner-Image 20261122 für den unload-Handler in
+// cockpit.js (Cockpit selbst; die Seite nutzt nur beforeunload), Befund 2026-12-02
+const fremd = [/status of 401 \(Authentication failed\)/, /Permissions policy violation: unload is not allowed/];
 seite.on("console", m => {
-    if (eigeneSeite && m.type() === "error" && !/status of 401 \(Authentication failed\)/.test(m.text())) fehler.push("console: " + m.text());
+    if (eigeneSeite && m.type() === "error" && !fremd.some(r => r.test(m.text()))) fehler.push("console: " + m.text());
 });
 
 // Rückfall, falls Cockpit trotzdem eingeschränkt startet: oben rechts umschalten
