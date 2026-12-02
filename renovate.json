@@ -28,6 +28,11 @@
       "groupName": "GitHub Actions"
     },
     {
+      "description": "Beszel-Hub und -Agent erscheinen gemeinsam und müssen zueinander passen: ein PR statt zwei",
+      "matchDepNames": ["docker.io/henrygd/beszel", "docker.io/henrygd/beszel-agent"],
+      "groupName": "Beszel"
+    },
+    {
       "description": "Emby nicht über Docker Hub aktualisieren (Betas dort nicht erkennbar), sondern über die GitHub-Releases (zweiter customManager). Renovate nutzt RE2 ohne Lookahead, daher hier statt im Muster",
       "matchDatasources": ["docker"],
       "matchDepNames": ["docker.io/emby/embyserver"],
