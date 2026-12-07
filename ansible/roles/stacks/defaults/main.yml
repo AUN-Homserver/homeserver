@@ -22,7 +22,7 @@ stacks_images:
   bazarr: ghcr.io/linuxserver/bazarr:v1.6.2-ls374
   recyclarr: ghcr.io/recyclarr/recyclarr:9.0.0
   # 4.10 ist die stabile Version; 4.11.x sind Vorabversionen (Stand 2026-10-18)
-  emby: docker.io/emby/embyserver:4.10.2.0
+  emby: docker.io/emby/embyserver:4.10.3.0
   # eigene Apps des Nutzers
   recommendarr: ghcr.io/aun-homserver/recommendarr:v2.13.0
   ps2gamemanager: ghcr.io/aun-homserver/ps2gamemanager:2.4.0
