@@ -375,7 +375,8 @@ einstellungen:
     text: "AUN-Layout: Hintergrund und Logo auf Startseite und Cockpit, AUN-Symbol für Emby, Recommendarr, PS2 und eigene Apps, Bilder in shares/AUN-Layout"
     hinweis: >-
       Wallpaper für Kodi, Bilder für die Emby-Bibliotheken und Logos aus assets/aun-layout. Das AUN-Symbol
-      (Favicon) liefert Caddy für Emby und für caddy_eigene_seiten aus (dort einzeln mit aun_symbol: false abschaltbar).
+      (Favicon) liefert Caddy für Emby, Recommendarr, PS2 Game Manager und für caddy_eigene_seiten aus
+      (dort einzeln mit aun_symbol: false abschaltbar).
       Ausschalten nimmt Hintergrund und Logo von Startseite und Cockpit und die Symbole, der Ordner in der Freigabe bleibt.
   homepage_hintergrund:
     typ: auswahl
