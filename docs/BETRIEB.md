@@ -55,7 +55,7 @@ Einstieg ist die Startseite `https://home.nas.home.arpa`, dort sind alle Apps ve
 | Platten, Speicherplatz, Systemlogs, Terminal | Cockpit |
 | Container starten/stoppen, Logs | Arcane (`arcane.…`), Logs auch in Dozzle (`logs.…`) |
 | CPU, RAM, Temperaturen, Alarme | Beszel (`monitor.…`) |
-| Festplattengesundheit (SMART) | Scrutiny (`disks.…`) |
+| Festplattengesundheit (SMART) | Scrutiny (`disks.…`), alle festen Platten inkl. NVMe-Systemplatte |
 | Filme, Serien, Musik suchen | Sonarr, Radarr, Lidarr; Downloads in SABnzbd, Indexer in Prowlarr |
 | Untertitel | Bazarr (holt sie automatisch für alles aus Sonarr/Radarr; Untertitel-Anbieter einmal selbst eintragen) |
 | Abspielen | Emby; Fernseher und Apps über `http://<IP>:8096` |
