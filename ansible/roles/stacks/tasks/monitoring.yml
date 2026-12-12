@@ -35,12 +35,15 @@
   ansible.builtin.set_fact:
     stacks_beszel_pubkey: "{{ stacks_beszel_pubkey_raw.content | b64decode | trim }}"
     stacks_beszel_email: "{{ admin_user }}@{{ domain }}"
-    # alle festen Platten (ohne USB-Sticks, CD-Laufwerke und virtuelle Geräte)
+    # alle festen Platten (ohne USB-Sticks, CD-Laufwerke und virtuelle Geräte).
+    # NVMe: statt des Blockgeräts (nvme0n1) den Controller (nvme0) durchreichen, nur den findet
+    # smartctl --scan im Container, und nur darüber liest Scrutiny die SMART-Werte
     stacks_scrutiny_devices: >-
       {{ ansible_facts.devices | dict2items
          | rejectattr('key', 'match', '^(loop|ram|sr|zram|dm-|md|fd|nbd)')
          | selectattr('value.removable', 'equalto', '0')
-         | map(attribute='key') | map('regex_replace', '^', '/dev/') | sort | list }}
+         | map(attribute='key') | map('regex_replace', '^(nvme[0-9]+)n[0-9]+$', '\1')
+         | map('regex_replace', '^', '/dev/') | unique | sort | list }}
 
 - name: Systeme für Beszel (beim Start des Hubs abgeglichen)
   ansible.builtin.template:
