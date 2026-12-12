@@ -116,6 +116,9 @@ http://{{ domain }} {
 	# Passwort in Caddy (ohne recommendarr_eigene_anmeldung ist die App offen)
 	import geschuetzt
 {% endif %}
+{% if aun_layout | bool %}
+	import aun_symbol
+{% endif %}
 	reverse_proxy 127.0.0.1:{{ stacks_ports.recommendarr }}
 }
 
@@ -124,6 +127,9 @@ http://{{ domain }} {
 # hat Schreibzugriff auf die ganze Datenplatte: Passwort in Caddy
 {{ stacks_hosts.ps2gamemanager }}.{{ domain }}{{ lan('ps2gamemanager') }} {
 	import geschuetzt
+{% if aun_layout | bool %}
+	import aun_symbol
+{% endif %}
 	reverse_proxy 127.0.0.1:{{ stacks_ports.ps2gamemanager }}
 }
 
