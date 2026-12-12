@@ -91,8 +91,9 @@ services:
     ports:
       - 127.0.0.1:{{ stacks_ports.bazarr }}:6767
 
-  # Synchronisiert Qualitätsprofile nach TRaSH (täglich); Konfiguration schreibt Ansible,
-  # sobald Sonarr und Radarr ihre API-Schlüssel erzeugt haben
+  # Synchronisiert Qualitätsprofile nach TRaSH (täglich um 00:00, Standard von Recyclarr 9);
+  # Konfiguration schreibt Ansible, sobald Sonarr und Radarr ihre API-Schlüssel erzeugt haben.
+  # Ab Version 9 ein Server: startet nur mit RECYCLARR_API_KEY, auch die CLI (docker exec) nutzt ihn
   recyclarr:
     image: {{ stacks_images.recyclarr }}
     container_name: recyclarr
@@ -100,7 +101,7 @@ services:
     user: "{{ puid }}:{{ pgid }}"
     environment:
       TZ: {{ timezone }}
-      CRON_SCHEDULE: "@daily"
+      RECYCLARR_API_KEY: {{ stacks_recyclarr_api_key }}
     volumes:
       - {{ appdata_dir }}/recyclarr:/config
 {% endif %}
@@ -113,6 +114,11 @@ services:
     container_name: emby
     restart: unless-stopped
     network_mode: host
+{% if emby_speichergrenze_mb | int > 0 %}
+    # Speichergrenze (emby_speichergrenze_mb): bei Überschreitung trifft der OOM-Killer nur Emby, restart startet neu
+    mem_limit: {{ emby_speichergrenze_mb | int }}m
+    memswap_limit: {{ emby_speichergrenze_mb | int }}m
+{% endif %}
     environment:
       UID: "{{ puid }}"
       GID: "{{ pgid }}"
@@ -139,6 +145,20 @@ services:
       - {{ appdata_dir }}/recommendarr:/data
     ports:
       - 127.0.0.1:{{ stacks_ports.recommendarr }}:3000
+{% if recommendarr_eigene_anmeldung | bool %}
+    environment:
+      # Anmeldung der App statt Caddy-Passwort; Caddy davor setzt X-Forwarded-*
+      AUTH_PASSWORD: "{{ stacks_web_password }}"
+      TRUST_PROXY: "1"
+    # Der Healthcheck des Images fragt /api/version, das mit AUTH_PASSWORD eine Sitzung
+    # verlangt (401, Container bliebe "unhealthy"); /api/auth/status geht ohne
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/auth/status').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+{% endif %}
 {% endif %}
 
 networks:
