@@ -180,12 +180,15 @@
       settings: "{{ stacks_beszel_settings.settings | combine(stacks_beszel_wanted) }}"
   vars:
     stacks_beszel_settings: "{{ stacks_beszel_settings_raw.json['items'][0] }}"
+    stacks_beszel_webhooks: "{{ stacks_beszel_settings.settings.webhooks | default([]) }}"
+    # eigene Webhooks bleiben in ihrer Reihenfolge, ntfy kommt nur dazu, wenn es fehlt
+    # (ohne den unique-Filter, der bei ansible-lint auf Ansibles Fassung zurückfällt und warnt)
     stacks_beszel_wanted:
       emails: []
-      webhooks: "{{ ((stacks_beszel_settings.settings.webhooks | default([])) + [stacks_beszel_webhook]) | unique }}"
+      webhooks: "{{ stacks_beszel_webhooks + ([stacks_beszel_webhook] | reject('in', stacks_beszel_webhooks) | list) }}"
   when: >-
     (stacks_beszel_settings.settings.emails | default([]) | length > 0)
-    or (stacks_beszel_webhook not in (stacks_beszel_settings.settings.webhooks | default([])))
+    or (stacks_beszel_webhook not in stacks_beszel_webhooks)
   changed_when: true
   no_log: true
 
