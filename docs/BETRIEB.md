@@ -212,6 +212,7 @@ SMB1 ist unsicher: kein wichtiges Passwort verwenden. Die Freigabe bleibt auf da
 |---|---|
 | Setup bricht ab | Meldung im Terminal, ausführlich in `/var/log/aunserver-setup.log`; Ursache beheben und Setup erneut starten |
 | Update kaputt | `sudo aunserver-update --rollback` |
+| PS2GameManager startet nach `--rollback` nicht („Datenbank ist neuer …“) | `--rollback` tauscht nur die Version, nicht die Datenbank der App (z. B. zurück von 2.8.0). Die App sichert sie vor jeder Umstellung; die neueste Sicherung einsetzen: `docker stop ps2gamemanager`, `cd /srv/appdata/ps2gamemanager`, `cp "$(ls -t backups/db/library-*.db \| head -1)" library.db`, `docker start ps2gamemanager`. Favoriten und Notizen seit der Umstellung gehen dabei verloren |
 | App startet nicht | Arcane bzw. Dozzle: Log des Containers |
 | Namen gehen nicht | Router-DNS zeigt auf das NAS bzw. Tailscale verbunden und Split DNS eingetragen? AdGuard läuft? Direkt per IP: Cockpit `https://<IP>:9090` |
 | Tailscale offline, AdGuard löst nur eigene Namen auf, Updates schlagen fehl („certificate … not yet valid“) | Uhr prüfen: `timedatectl` (muss „synchronized: yes“ zeigen). Falsch? `sudo date -s "JJJJ-MM-TT HH:MM"`, dann `sudo systemctl restart systemd-timesyncd`. Geht die Uhr nach jedem Stromausfall falsch, ist die CMOS-Batterie leer |
