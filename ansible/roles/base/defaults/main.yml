@@ -14,6 +14,7 @@ base_packages:
   - python3-ruamel.yaml   # aunserver-config: Kommentare in der config.yml bleiben beim Ändern erhalten
   - rsync
   - sudo
+  - systemd-timesyncd     # Uhrzeit per NTP; der Installer richtet keinen Zeitdienst ein
   - systemd-zram-generator
   - tmux
   - unattended-upgrades

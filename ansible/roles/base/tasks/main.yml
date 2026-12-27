@@ -61,6 +61,13 @@
   community.general.timezone:
     name: "{{ timezone }}"
 
+# Mit falscher Uhr scheitert jede TLS-Prüfung (Tailscale, AdGuard-Upstream, Updates)
+- name: Uhrzeit per NTP synchronisieren
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd.service
+    enabled: true
+    state: started
+
 - name: Zram einrichten
   ansible.builtin.template:
     src: zram-generator.conf.j2
