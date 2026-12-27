@@ -483,4 +483,5 @@ Entschieden am 2026-10-17: Media-Server, Ort der Configs, lokale Domain und Hard
 | Einzelne HDD ohne Redundanz | Datenverlust bei Plattenausfall | Scrutiny-Warnung, Backup der Configs, wichtige Freigaben zusätzlich sichern |
 | OPL kann keinen anderen SMB-Port als 445 | PS2-Freigabe nicht erreichbar | Test mit echter PS2; Fallback: zweite IP am Host, Legacy-Instanz dort auf 445 (S5) |
 | SMB1/NTLMv1 ist unsicher | Passwort von `ps2` ist mitlesbar | eigenes Wegwerf-Passwort, Konto ohne Shell, nur ein Ordner, Port nur im LAN |
+| Uhr falsch (leere CMOS-Batterie, kein Zeitdienst) | TLS schlägt fehl: Tailscale offline, AdGuard ohne Upstream, keine Updates; so am 27.12.2026 auf dem echten NAS | `systemd-timesyncd` in der Rolle `base`; der VM-Test prüft, dass der Dienst läuft |
 | Caddy-CA auf jedem Gerät nötig | Zertifikatswarnungen | Download-Link auf der Startseite, Anleitung (u. a. Android) in BETRIEB.md |

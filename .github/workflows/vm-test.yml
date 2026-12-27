@@ -195,6 +195,11 @@ jobs:
           sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/run2.log" \
             | grep -E 'localhost +: ok=[0-9]+ +changed=0 +unreachable=0 +failed=0'
 
+      - name: Zeitdienst läuft und startet mit dem System
+        run: |
+          ssh -n -p 2222 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null nasadmin@localhost \
+            "systemctl is-enabled systemd-timesyncd && systemctl is-active systemd-timesyncd"
+
       - name: aunserver-config (im Pfad, Konfiguration gültig, Passwörter verdeckt, nichts liegen gelassen)
         run: |
           ssh_vm() { ssh -n -p 2222 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null nasadmin@localhost "$@"; }

@@ -214,6 +214,7 @@ SMB1 ist unsicher: kein wichtiges Passwort verwenden. Die Freigabe bleibt auf da
 | Update kaputt | `sudo aunserver-update --rollback` |
 | App startet nicht | Arcane bzw. Dozzle: Log des Containers |
 | Namen gehen nicht | Router-DNS zeigt auf das NAS bzw. Tailscale verbunden und Split DNS eingetragen? AdGuard läuft? Direkt per IP: Cockpit `https://<IP>:9090` |
+| Tailscale offline, AdGuard löst nur eigene Namen auf, Updates schlagen fehl („certificate … not yet valid“) | Uhr prüfen: `timedatectl` (muss „synchronized: yes“ zeigen). Falsch? `sudo date -s "JJJJ-MM-TT HH:MM"`, dann `sudo systemctl restart systemd-timesyncd`. Geht die Uhr nach jedem Stromausfall falsch, ist die CMOS-Batterie leer |
 | Datenplatte fehlt | Docker startet bewusst nicht, solange sie fehlt. Der leere Mountpoint `/srv/data` ist schreibgeschützt, damit nichts auf der SSD landet. Platte anschließen und neu starten |
 | Backup schlägt fehl | `journalctl -u aunserver-backup`; USB-Platte angeschlossen? Bei sftp: hat root auf dem NAS einen SSH-Schlüssel, der auf dem Zielrechner hinterlegt ist? |
 | Zertifikatswarnung | Stammzertifikat auf dem Gerät installiert? (`http://nas.home.arpa/ca.crt`) |
