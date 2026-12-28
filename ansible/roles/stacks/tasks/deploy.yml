@@ -36,6 +36,7 @@
 
 # ghcr.io drosselt beim Laden manchmal ("retry-after … allowed: 44000/minute"); ohne Wiederholung
 # brach das ganze Setup ab (Befund VM-Test und echtes NAS, Verbesserungsplan Paket 3/7)
+# 4 x 30 s reichten nicht immer (VM-Test zu PR #128), daher bis zu 8 Minuten
 - name: "Stack starten: {{ stack_name }}"
   community.docker.docker_compose_v2:
     project_src: "{{ stacks_dir }}/{{ stack_name }}"
@@ -44,8 +45,8 @@
     remove_orphans: true
   register: stacks_compose_start
   until: stacks_compose_start is succeeded
-  retries: 4
-  delay: 30
+  retries: 8
+  delay: 60
 
 - name: "Nach Konfigurationsänderung neu starten: {{ stack_name }}"
   community.docker.docker_compose_v2:

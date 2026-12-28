@@ -211,6 +211,7 @@ SMB1 ist unsicher: kein wichtiges Passwort verwenden. Die Freigabe bleibt auf da
 | Problem | Nachsehen |
 |---|---|
 | Setup bricht ab | Meldung im Terminal, ausführlich in `/var/log/aunserver-setup.log`; Ursache beheben und Setup erneut starten |
+| Setup hängt minutenlang bei „Stack starten“ | Der Image-Download schlägt fehl, oft drosselt `ghcr.io`. Das Setup versucht es bis zu 8 Minuten lang erneut und bricht erst dann mit der Fehlermeldung ab; danach später noch einmal starten |
 | Update kaputt | `sudo aunserver-update --rollback` |
 | PS2GameManager startet nach `--rollback` nicht („Datenbank ist neuer …“) | `--rollback` tauscht nur die Version, nicht die Datenbank der App (z. B. zurück von 2.8.0). Die App sichert sie vor jeder Umstellung; die neueste Sicherung einsetzen: `docker stop ps2gamemanager`, `cd /srv/appdata/ps2gamemanager`, `cp "$(ls -t backups/db/library-*.db \| head -1)" library.db`, `docker start ps2gamemanager`. Favoriten und Notizen seit der Umstellung gehen dabei verloren |
 | App startet nicht | Arcane bzw. Dozzle: Log des Containers |
