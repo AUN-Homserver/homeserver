@@ -59,6 +59,7 @@ Stand: 2026-10-19 · Status: im Betrieb auf dem echten NAS (`v0.9.0` + Updates),
 | D24 | Ersteinrichtung und Installer | Erststart-Assistent **im Browser** (Cockpit) zusätzlich zu whiptail; Installer fragt Hostname, Netz (DHCP/feste IP), Tastatur, SSH-Schlüssel; Rezept ohne Swap-Partition (zram). **Persönliches ISO**: `build-iso.sh --config` legt Antworten und Konfiguration aufs ISO, das Setup startet beim ersten Boot; formatiert wird nur eine per Seriennummer genannte Platte (entschieden 2026-10-28) | Weniger Handarbeit, Neuinstallation mit Restore ohne Dialoge, auch für weitere NAS. |
 | D25 | Umfang | **Medien-Stack abschaltbar**, dazu **Profile** (z. B. „Medien-NAS“ = heutiger Stand, „Nur Dateien“). Standard bleibt das heutige Verhalten (entschieden 2026-10-28) | Nicht jedes NAS braucht Usenet und Servarr. |
 | D26 | Merge nach `main` | **Merge Queue** von GitHub statt „Branch muss aktuell sein“: geprüft wird der Stand, der auf `main` landet (VM-Test dort immer), nur Merge-Commits; Renovate über das Auto-Merge von GitHub (entschieden 2026-11-05) | Nach jedem Merge mussten alle offenen PRs aktualisiert werden und noch einmal ~25 min durch den VM-Test, nacheinander. |
+| D27 | Savepoint | Eigene App als **optionales Modul** (`apps.savepoint`, Standard aus), eigener Stack `savepoint`, im Setup wählbar; ohne Probebetrieb als eigener Arcane-Stack (entschieden 2026-12-29) | Nicht jedes NAS braucht ein Spieleregal. Fest eingebunden entfallen die Handgriffe für Ordner, Caddy und Updates. |
 
 ## 3. Architektur
 
@@ -128,6 +129,7 @@ flowchart LR
 | Bücher *(optional)* | Readarr ist eingestellt; Audiobookshelf und/oder Calibre-Web als Ersatz, siehe O6 |
 | **Recommendarr** *(eigene App)* | Empfehlungen auf Basis von Sonarr/Radarr; Compose-Datei vom Nutzer übernommen |
 | **PS2GameManager** *(eigene App)* | Verwaltung der PS2-Spiele im OPL-Ordner (`games/ps2`); Compose-Datei vom Nutzer übernommen, eigener Stack `ps2`, zusätzlich im Netz `media_default` (für SABnzbd) |
+| **Savepoint** *(eigene App, optional)* | Spieleregal für eigene Komplettlösungen mit Fortschritt auf allen Geräten (D27); eigener Stack `savepoint`, Live-Abgleich über Server-Sent Events, Komprimierung in Caddy |
 
 ### 4.4 Netzwerk
 
@@ -196,7 +198,7 @@ Grundsatz: **Nichts ist aus dem Internet erreichbar.** Zugriff gibt es nur aus d
 | Brute-Force | fail2ban für SSH (optional, Default an) |
 | Konten | Root gesperrt, ein Admin mit sudo, eigenes Samba-Passwort |
 | Samba | mindestens SMB3, Signing an, kein Gast-Zugriff, keine `configs`-Freigabe |
-| Web-Apps | HTTPS über Caddy. Servarr-Apps mit eigener Anmeldung (Admin + Web-Passwort); Apps ohne eigenes Login (SABnzbd, Bazarr, Dozzle, Scrutiny, Recommendarr, PS2GameManager) hinter Caddy-Passwort, Recommendarr wahlweise mit eigener Anmeldung (`recommendarr_eigene_anmeldung`, Web-Passwort), Dozzle übernimmt den Benutzer (forward-proxy). Optional später zentrales Login (TinyAuth/Authelia), siehe O5 |
+| Web-Apps | HTTPS über Caddy. Servarr-Apps mit eigener Anmeldung (Admin + Web-Passwort); Apps ohne eigenes Login (SABnzbd, Bazarr, Dozzle, Scrutiny, Recommendarr, PS2GameManager, Savepoint) hinter Caddy-Passwort, Recommendarr wahlweise mit eigener Anmeldung (`recommendarr_eigene_anmeldung`, Web-Passwort), Dozzle übernimmt den Benutzer (forward-proxy). Optional später zentrales Login (TinyAuth/Authelia), siehe O5 |
 | Updates | `unattended-upgrades` für Debian **und** Docker-Repo, Neustartfenster konfigurierbar (Default 04:00, nur bei Bedarf). Container-Images und aunserver selbst per Renovate-PR → `main` → `aunserver-update` (D20); nicht in Arcane aktualisieren, das nächste Setup würde zurückdrehen |
 | Secrets | nie im Repo; `config.yml`, `.env`, `*.secret` in `.gitignore`, gitleaks in der CI |
 | Kernel/System | AppArmor (Debian-Default) aktiv, `sysctl`-Baseline (z. B. `kernel.dmesg_restrict`, keine ICMP-Redirects) |
@@ -298,6 +300,7 @@ aunserver/
 │   ├── monitoring/              # beszel, scrutiny, dozzle, ntfy, uptime-kuma
 │   ├── media/                   # prowlarr, sabnzbd, *arr, bazarr, recyclarr, emby, recommendarr
 │   ├── ps2/                     # ps2gamemanager
+│   ├── savepoint/               # savepoint (optional)
 │   └── zugaenge.txt.j2          # Zugangsübersicht
 ├── dev/
 │   ├── vm-test.sh               # QEMU-Testmatrix

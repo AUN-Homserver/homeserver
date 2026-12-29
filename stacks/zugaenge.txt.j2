@@ -48,6 +48,11 @@ Weitere Apps{{ ' (Recommendarr, PS2GameManager: Passwortabfrage des Browsers, We
 {% elif apps.emby | bool %}
   Noch einzutragen: Bibliotheken in Emby
 {% endif %}
+{% if apps.savepoint | bool %}
+
+Komplettlösungen (Passwortabfrage des Browsers, Web-Passwort)
+  Savepoint     https://{{ stacks_hosts.savepoint }}.{{ domain }}
+{% endif %}
 {% if caddy_eigene_seiten %}
 
 Eigene Apps (caddy_eigene_seiten; mit Passwortabfrage: Web-Passwort)

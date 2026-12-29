@@ -156,6 +156,7 @@ einstellungen:
       arcane: 8415
       recommendarr: 8416
       ps2gamemanager: 8417
+      savepoint: 8418
     bereich: netz
     stufe: erweitert
     text: Ports für caddy_lan_ports; die Firewall öffnet genau diese (nur LAN). Die Startseite fehlt (Links nur auf Namen)
@@ -261,6 +262,13 @@ einstellungen:
     bereich: apps
     stufe: basis
     text: PS2GameManager (eigene App)
+  apps.savepoint:
+    typ: bool
+    standard: false
+    bereich: apps
+    stufe: basis
+    text: "Savepoint: Spieleregal für eigene Komplettlösungen (eigene App)"
+    hinweis: Abschalten entfernt den Container, Lösungen und Fortschritt in /srv/appdata/savepoint bleiben.
 
   update_check:
     typ: bool

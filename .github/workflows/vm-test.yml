@@ -159,6 +159,7 @@ jobs:
             "printf '%s\n' aunserver | sudo -S -p '' /opt/aunserver/bin/aunserver-setup --yes \
                --data-disk $disk --format --confirm-disk $disk --hostname nas \
                --ssh-key '$key' --samba-password ci-test-123 --ps2-password ci-ps2-123 \
+               --apps adguard,medien,emby,recommendarr,ps2gamemanager,savepoint \
                --backup-repo /var/backups/aunserver-ci" < /dev/null \
             | tee "$RUNNER_TEMP/run1.log"
 
@@ -232,6 +233,21 @@ jobs:
           s aunserver-config unset emby_dlna_renderers
           s aunserver-config diff | grep "Keine Änderungen"
 
+      # nur im Weg cli gewählt; die anderen Wege prüfen, dass es ohne Auswahl fehlt
+      - name: Savepoint (optional) nur nach Auswahl da, hinter dem Web-Passwort
+        run: |
+          s() { ssh -n -p 2222 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null nasadmin@localhost \
+                  "printf '%s\n' aunserver | sudo -S -p '' $*"; }
+          laeuft=$(s docker ps -q -f name=savepoint)
+          if [ "${{ matrix.weg }}" != cli ]; then test -z "$laeuft"; exit 0; fi
+          test -n "$laeuft"
+          # --reconfigure davor hat die Auswahl behalten
+          test "$(s aunserver-config get apps.savepoint)" = true
+          code() { s curl -sk -o /dev/null -w '%{http_code}' "$@" \
+                     --resolve savepoint.nas.home.arpa:443:127.0.0.1 https://savepoint.nas.home.arpa/; }
+          test "$(code)" = 401
+          test "$(code -u "nasadmin:$(s cat /etc/aunserver/secrets/web_password)")" = 200
+
       - name: Cockpit-Seite im Browser (Playwright mit dem Chrome des Runners)
         run: |
           node "$RUNNER_TEMP/pw/cockpit-test.mjs" editor nasadmin aunserver "$RUNNER_TEMP/bilder"
@@ -257,9 +273,14 @@ jobs:
           s "sh -c 'echo Samba-Neu-4711 | aunserver-config passwd samba --stdin'"
           test "$(s pdbedit -L -w -u nasadmin)" != "$hash_vorher"
           s "sh -c 'echo $neu | aunserver-config passwd web --stdin'"
+          # im selben Lauf Savepoint wieder abschalten
+          if [ "${{ matrix.weg }}" = cli ]; then s aunserver-config set apps.savepoint false; fi
           s /opt/aunserver/bin/aunserver-setup --yes > "$RUNNER_TEMP/run3.log"
           sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/run3.log" | grep -E 'localhost +: ok=[0-9]+ +changed=[0-9]+ +unreachable=0 +failed=0'
           s test ! -e /etc/aunserver/secrets/web_password.alt
+          # Savepoint abgeschaltet: Container weg, im Weg cli bleiben die Daten
+          test -z "$(s docker ps -aq -f name=savepoint)"
+          if [ "${{ matrix.weg }}" = cli ]; then s test -d /srv/appdata/savepoint; fi
           s grep -qF "'Passwort: $neu'" /etc/aunserver/zugaenge.txt
           # Caddy (Basic Auth vor SABnzbd): neu ja, alt nein
           code() { s curl -sk -o /dev/null -w '%{http_code}' -u "nasadmin:$1" \
@@ -330,7 +351,7 @@ jobs:
           ssh_vm() { ssh -n -p 2222 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null nasadmin@localhost "$@"; }
           # Die CI setzt weder emby_dlna_renderers noch samba_legacy.allowed_clients: dann darf weder
           # 1900 noch das Set noch die Umleitung 445 -> 1445 für die PS2 auftauchen; ohne
-          # caddy_lan_ports weder die Ports 8400-8417 noch eine IP-Adresse im Caddyfile
+          # caddy_lan_ports weder die Ports 8400-8418 noch eine IP-Adresse im Caddyfile
           regeln=$(ssh_vm "printf '%s\n' aunserver | sudo -S -p '' nft list table inet aunserver")
           grep -q "chain input" <<<"$regeln"
           if grep -E '1900|dlna_renderers|prerouting|redirect|8400' <<<"$regeln"; then exit 1; fi

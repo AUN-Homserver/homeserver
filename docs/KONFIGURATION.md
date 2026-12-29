@@ -74,6 +74,7 @@ Vorauswahl der Apps bei der Ersteinrichtung (Setup und Assistent); danach gelten
 | `apps.emby` | bool | `true` | basis | Emby: Media-Server |
 | `apps.recommendarr` | bool | `true` | basis | Recommendarr (eigene App) (nur mit `apps.medien`) |
 | `apps.ps2gamemanager` | bool | `true` | basis | PS2GameManager (eigene App) |
+| `apps.savepoint` | bool | `false` | basis | Savepoint: Spieleregal für eigene Komplettlösungen (eigene App) Abschalten entfernt den Container, Lösungen und Fortschritt in /srv/appdata/savepoint bleiben. |
 
 ## Medien
 

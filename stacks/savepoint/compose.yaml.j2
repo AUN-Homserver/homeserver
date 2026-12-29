@@ -1,0 +1,21 @@
+# {{ ansible_managed }}
+# Eigene App des Nutzers (apps.savepoint, D27). Läuft fest als UID 1000 und hat keine eigene
+# Anmeldung: nur an 127.0.0.1, der Zugang läuft über Caddy mit Web-Passwort.
+# Healthcheck, HOST und DATEN_DIR sind im Image gesetzt.
+name: savepoint
+services:
+  savepoint:
+    image: {{ stacks_images.savepoint }}
+    container_name: savepoint
+    restart: unless-stopped
+    environment:
+      TZ: {{ timezone }}
+    volumes:
+      # Datenbank und eingespielte Lösungen
+      - {{ appdata_dir }}/savepoint:/data
+    ports:
+      - 127.0.0.1:{{ stacks_ports.savepoint }}:8430
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

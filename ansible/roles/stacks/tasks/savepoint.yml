@@ -1,0 +1,39 @@
+---
+# Savepoint (eigene App, optional, D27). Abgeschaltet wird der Stack entfernt, die Daten
+# unter appdata bleiben.
+- name: Savepoint
+  when: apps.savepoint | bool
+  block:
+    - name: Datenordner für Savepoint (Image läuft fest als UID 1000)
+      ansible.builtin.file:
+        path: "{{ appdata_dir }}/savepoint"
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: "0750"
+
+    - name: Stack savepoint
+      ansible.builtin.include_tasks: deploy.yml
+      vars:
+        stack_name: savepoint
+        stack_files: [compose.yaml]
+
+- name: Savepoint abgeschaltet
+  when: not apps.savepoint | bool
+  block:
+    - name: Gibt es den Stack savepoint noch?
+      ansible.builtin.stat:
+        path: "{{ stacks_dir }}/savepoint/compose.yaml"
+      register: stacks_savepoint_compose
+
+    - name: Stack savepoint entfernen
+      community.docker.docker_compose_v2:
+        project_src: "{{ stacks_dir }}/savepoint"
+        state: absent
+      when: stacks_savepoint_compose.stat.exists
+
+    - name: Vorlage des entfernten Stacks savepoint löschen
+      ansible.builtin.file:
+        path: "{{ stacks_dir }}/savepoint/compose.yaml"
+        state: absent
+      when: stacks_savepoint_compose.stat.exists
