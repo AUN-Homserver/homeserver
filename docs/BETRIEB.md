@@ -150,7 +150,7 @@ sudo aunserver-config set apps.savepoint true
 sudo aunserver-setup
 ```
 
-Danach läuft es unter `https://savepoint.nas.home.arpa` mit dem Web-Passwort. Das Regal ist am Anfang leer. Lösungen kommen im Browser über „Lösungen verwalten“ hinein oder per Befehl vom eigenen Rechner aus dem [Savepoint-Repo](https://github.com/AUN-Homserver/savepoint): einmalig `npm run einspielen -- --einrichten`, dann `npm run einspielen`. Datenbank und Lösungen liegen in `/srv/appdata/savepoint` und sind im Backup.
+Danach läuft es unter `https://savepoint.nas.home.arpa` mit dem Web-Passwort. Das Regal ist am Anfang leer. Fertige Lösungen und ihre Updates holst du im Regal unter „Sammlung“ mit einem Klick. Der Server lädt sie aus dem Repo [savepoint-loesungen](https://github.com/AUN-Homserver/savepoint-loesungen) und schickt nichts dorthin. Eigene Ordner lassen sich unter „Lösungen verwalten“ hochladen. Datenbank und Lösungen liegen in `/srv/appdata/savepoint` und sind im Backup.
 
 **Im Browser:** Cockpit (`https://cockpit.nas.home.arpa` oder `https://<IP>:9090`) → **aunserver**. Dort stehen alle Einstellungen nach Bereichen mit Erklärung (erweiterte auf Wunsch), **Übernehmen** zeigt, was sich seit dem letzten Lauf geändert hat, und startet das Setup mit Protokoll (es läuft weiter, auch wenn das Fenster zu ist). Dazu der **Verlauf** mit Zurückholen, **Passwörter** ändern, **Zugänge** und die Suche nach Updates. Nötig ist der Administratorzugriff in Cockpit (oben rechts). Die Seite schreibt nichts selbst, sondern ruft `aunserver-config` auf: dieselben Prüfungen wie auf der Kommandozeile.
 
