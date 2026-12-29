@@ -82,6 +82,14 @@
         server: lokal
         container: ps2gamemanager
 {% endif %}
+{% if apps.savepoint | bool %}
+    - Savepoint:
+        href: https://{{ stacks_hosts.savepoint }}.{{ domain }}
+        description: Komplettlösungen für Spiele (eigene App)
+        icon: mdi-bookshelf
+        server: lokal
+        container: savepoint
+{% endif %}
 {% if apps.adguard | bool %}
 
 - Netzwerk:

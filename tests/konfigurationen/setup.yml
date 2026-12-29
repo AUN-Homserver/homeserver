@@ -23,6 +23,7 @@ apps:
   emby: true
   recommendarr: true
   ps2gamemanager: true
+  savepoint: true
 samba_legacy:
   enabled: true
   port: 1445

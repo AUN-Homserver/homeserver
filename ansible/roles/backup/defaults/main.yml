@@ -19,4 +19,4 @@ backup_excludes:
   - "{{ appdata_dir }}/*/*.pid"
 
 # Für konsistente SQLite-Datenbanken während des Backups kurz anhalten (DNS und Caddy laufen weiter)
-backup_stop_stacks: [dashboard, monitoring, media, ps2]
+backup_stop_stacks: [dashboard, monitoring, media, ps2, savepoint]

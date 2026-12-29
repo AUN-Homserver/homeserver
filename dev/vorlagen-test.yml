@@ -29,7 +29,7 @@
         path: "{{ ziel }}/{{ item }}"
         state: directory
         mode: "0755"
-      loop: [media, ps2, proxy, dashboard]
+      loop: [media, ps2, savepoint, proxy, dashboard]
 
     - name: Vorlagen
       ansible.builtin.template:
@@ -39,6 +39,7 @@
       loop:
         - media/compose.yaml
         - ps2/compose.yaml
+        - savepoint/compose.yaml
         - proxy/caddy/Caddyfile
         - dashboard/homepage/services.yaml
         - zugaenge.txt

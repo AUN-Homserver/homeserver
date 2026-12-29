@@ -74,6 +74,13 @@ jobs:
           block() { awk '/^recommendarr\./ {f=1} f && /^}/ {exit} f' "$1"; }
           block "$v/standard/proxy/Caddyfile" | grep -q 'import geschuetzt'
           if block "$v/recommendarr-anmeldung/proxy/Caddyfile" | grep -q 'import geschuetzt'; then exit 1; fi
+          # Savepoint ist optional: ohne Schalter nirgends, mit Schalter hinter dem Web-Passwort
+          for f in proxy/Caddyfile dashboard/services.yaml; do
+            if grep -i savepoint "$v/standard/$f"; then exit 1; fi
+          done
+          pruefe savepoint 'apps: {savepoint: true}' savepoint
+          for f in dashboard/services.yaml zugaenge.txt; do grep -q 'https://savepoint\.' "$v/savepoint/$f"; done
+          awk '/^savepoint\./ {f=1} f && /^}/ {exit} f' "$v/savepoint/proxy/Caddyfile" | grep -q 'import geschuetzt'
       - name: Syntaxprüfung
         run: cd ansible && ansible-playbook -i localhost, site.yml --syntax-check -e @../config.example.yml
   secrets:

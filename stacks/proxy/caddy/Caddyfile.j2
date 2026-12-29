@@ -134,6 +134,17 @@ http://{{ domain }} {
 }
 
 {% endif %}
+{% if apps.savepoint | bool %}
+# hat keine eigene Anmeldung: Passwort in Caddy
+{{ stacks_hosts.savepoint }}.{{ domain }}{{ lan('savepoint') }} {
+	import geschuetzt
+	# die App komprimiert nicht selbst; Ereignisströme (Live-Abgleich) bleiben unkomprimiert
+	@komprimierbar not header Accept *text/event-stream*
+	encode @komprimierbar zstd gzip
+	reverse_proxy 127.0.0.1:{{ stacks_ports.savepoint }}
+}
+
+{% endif %}
 {% for seite in caddy_eigene_seiten %}
 # eigene App (caddy_eigene_seiten), Container läuft außerhalb von aunserver
 {{ seite.name }}.{{ domain }}{% if caddy_lan_ports | bool and seite.lan_port is defined %}, https://{{ ansible_facts.default_ipv4.address }}:{{ seite.lan_port }}{% endif %} {

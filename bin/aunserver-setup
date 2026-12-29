@@ -41,7 +41,7 @@ Optionen (alle optional; was fehlt, wird gefragt bzw. bei --yes mit Standardwert
   --backup-disk-label LABEL USB-Platte mit diesem Label unter /mnt/backup einhängen
   --backup-password PW      Passwort eines vorhandenen Backups (sonst wird ein neues erzeugt)
   --restore                 nach der Einrichtung das letzte Backup zurückspielen (Neuinstallation)
-  --apps LISTE              kommagetrennt aus: adguard,medien,emby,recommendarr,ps2gamemanager,uptime_kuma
+  --apps LISTE              kommagetrennt aus: adguard,medien,emby,recommendarr,ps2gamemanager,savepoint,uptime_kuma
                             (Standard: adguard,medien,emby,recommendarr,ps2gamemanager)
   --profil NAME             Vorauswahl der Apps: medien-nas (Standard) oder dateien (ohne Medien-Apps)
   --no-playbook             nur Konfiguration schreiben (und ggf. formatieren)
@@ -257,7 +257,7 @@ prefill() {
   HOST=${HOST:-$(cfg hostname)}
   DOMAIN=${DOMAIN:-$(cfg domain)}
   TZONE=${TZONE:-$(cfg timezone)}
-  for a in adguard medien emby recommendarr ps2gamemanager uptime_kuma; do
+  for a in adguard medien emby recommendarr ps2gamemanager savepoint uptime_kuma; do
     [ "$(cfg "apps.$a")" = true ] && list+="${list:+,}$a"
   done
   APPS_CURRENT=${list:-,}
@@ -321,6 +321,7 @@ collect() {
         emby "Emby: Media-Server" "$(onoff emby "$apps_default")" \
         recommendarr "Recommendarr (eigene App)" "$(onoff recommendarr "$apps_default")" \
         ps2gamemanager "PS2GameManager (eigene App)" "$(onoff ps2gamemanager "$apps_default")" \
+        savepoint "Savepoint: Spieleregal für Komplettlösungen (eigene App)" "$(onoff savepoint "$apps_default")" \
         uptime_kuma "Uptime Kuma: Erreichbarkeit der Dienste" "$(onoff uptime_kuma "$apps_default")" \
         3>&1 1>&2 2>&3 | paste -sd,) || die "Abgebrochen."
     fi
@@ -397,6 +398,7 @@ write_config() {
     echo "  emby: $(app_on emby)"
     echo "  recommendarr: $(app_on recommendarr)"
     echo "  ps2gamemanager: $(app_on ps2gamemanager)"
+    echo "  savepoint: $(app_on savepoint)"
     echo "samba_legacy:"
     echo "  enabled: $([ "$PS2" = 1 ] && echo true || echo false)"
   } > "$tmp"

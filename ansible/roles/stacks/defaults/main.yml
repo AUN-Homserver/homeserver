@@ -26,6 +26,7 @@ stacks_images:
   # eigene Apps des Nutzers
   recommendarr: ghcr.io/aun-homserver/recommendarr:v2.13.0
   ps2gamemanager: ghcr.io/aun-homserver/ps2gamemanager:2.8.0
+  savepoint: ghcr.io/aun-homserver/savepoint:v0.2.0
 
 # Ports der Container auf dem Host, nur an 127.0.0.1 gebunden; Zugriff über Caddy.
 # Caddy (80/443) und AdGuard (53, UI 8083) laufen im Host-Netzwerk.
@@ -47,6 +48,7 @@ stacks_ports:
   bazarr: 3105
   recommendarr: 3107
   ps2gamemanager: 3108
+  savepoint: 3109
   # Emby läuft im Host-Netzwerk auf 8096 (Fernseher/Apps direkt per HTTP, Discovery)
   emby: 8096
 
@@ -70,6 +72,7 @@ stacks_hosts:
   emby: emby
   recommendarr: recommendarr
   ps2gamemanager: ps2
+  savepoint: savepoint
 
 stacks_secrets_dir: /etc/aunserver/secrets
 stacks_network: aunserver

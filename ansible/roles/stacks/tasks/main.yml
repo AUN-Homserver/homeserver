@@ -119,6 +119,7 @@
     - monitoring
     - media
     - ps2
+    - savepoint
 
 - name: Wechsel des Web-Passworts abgeschlossen
   ansible.builtin.file:

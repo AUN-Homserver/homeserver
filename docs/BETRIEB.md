@@ -29,6 +29,7 @@ Einmalig nötig, damit die Namen wie `https://home.nas.home.arpa` funktionieren:
 | 8405 | Bazarr | 8415 | Arcane |
 | | | 8416 | Recommendarr |
 | | | 8417 | PS2GameManager |
+| | | 8418 | Savepoint |
 
 Die Startseite fehlt (sie verlinkt nur die Namen); Emby (`http://<IP>:8096`) und Cockpit (`https://<IP>:9090`) gehen ohnehin per IP. Ports ändern: `stacks_lan_ports` in der `config.yml` überschreiben (die Firewall übernimmt sie). Die Liste steht auch in der Zugänge-Datei.
 
@@ -136,11 +137,20 @@ sudo aunserver-update --check    # nur nachsehen
 sudo aunserver-update --rollback # zurück zum Stand vor dem letzten Update
 ```
 
-Woher neue Versionen kommen: Renovate prüft das Repo und legt montags früh für jede neue Image-Version einen Pull Request an, für die eigenen Images (Recommendarr, PS2GameManager) schon beim nächsten Lauf nach dem Release (Übersicht im Issue „Dependency Dashboard“, dort lassen sich Updates auch sofort anstoßen). Die CI testet jeden PR komplett in VMs. **Patch- und Minor-Updates merged Renovate danach selbst**, sobald alle Prüfungen grün sind; **Major-Updates** bleiben als PR liegen, bis du entscheidest. Alles, was in `main` landet, meldet das NAS als Update, installiert wird aber erst mit `sudo aunserver-update`. Arcane zeigt neue Versionen nicht an: Es prüft nur, ob es für den laufenden Tag ein neueres Image gibt.
+Woher neue Versionen kommen: Renovate prüft das Repo und legt montags früh für jede neue Image-Version einen Pull Request an, für die eigenen Images (Recommendarr, PS2GameManager, Savepoint) schon beim nächsten Lauf nach dem Release (Übersicht im Issue „Dependency Dashboard“, dort lassen sich Updates auch sofort anstoßen). Die CI testet jeden PR komplett in VMs. **Patch- und Minor-Updates merged Renovate danach selbst**, sobald alle Prüfungen grün sind; **Major-Updates** bleiben als PR liegen, bis du entscheidest. Alles, was in `main` landet, meldet das NAS als Update, installiert wird aber erst mit `sudo aunserver-update`. Arcane zeigt neue Versionen nicht an: Es prüft nur, ob es für den laufenden Tag ein neueres Image gibt.
 
 ## Konfiguration ändern
 
 **Apps an und aus:** Jede App unter `apps:` lässt sich abschalten, auch die Medien-Apps als Ganzes (`apps.medien`: Prowlarr, SABnzbd, Sonarr, Radarr, Lidarr, Bazarr, Recyclarr). Abschalten entfernt die Container, ihre Einstellungen unter `/srv/appdata` bleiben, Einschalten holt sie mit diesen Einstellungen zurück. Bei der Ersteinrichtung gibt es dafür zwei Profile als Vorauswahl: **Medien-NAS** (wie bisher) und **Nur Dateien** (ohne Medien-Apps und Emby).
+
+**Savepoint (optional):** Spieleregal für die eigenen Komplettlösungen, standardmäßig aus. Bei der Ersteinrichtung in der App-Liste anhaken oder später einschalten:
+
+```bash
+sudo aunserver-config set apps.savepoint true
+sudo aunserver-setup
+```
+
+Danach läuft es unter `https://savepoint.nas.home.arpa` mit dem Web-Passwort. Das Regal ist am Anfang leer. Lösungen kommen im Browser über „Lösungen verwalten“ hinein oder per Befehl vom eigenen Rechner aus dem [Savepoint-Repo](https://github.com/AUN-Homserver/savepoint): einmalig `npm run einspielen -- --einrichten`, dann `npm run einspielen`. Datenbank und Lösungen liegen in `/srv/appdata/savepoint` und sind im Backup.
 
 **Im Browser:** Cockpit (`https://cockpit.nas.home.arpa` oder `https://<IP>:9090`) → **aunserver**. Dort stehen alle Einstellungen nach Bereichen mit Erklärung (erweiterte auf Wunsch), **Übernehmen** zeigt, was sich seit dem letzten Lauf geändert hat, und startet das Setup mit Protokoll (es läuft weiter, auch wenn das Fenster zu ist). Dazu der **Verlauf** mit Zurückholen, **Passwörter** ändern, **Zugänge** und die Suche nach Updates. Nötig ist der Administratorzugriff in Cockpit (oben rechts). Die Seite schreibt nichts selbst, sondern ruft `aunserver-config` auf: dieselben Prüfungen wie auf der Kommandozeile.
 
@@ -164,7 +174,7 @@ sudo aunserver-config passwd ps2     # Konto ps2 der PS2-Freigabe, gilt sofort
 sudo aunserver-config passwd web     # Web-Passwort, danach: sudo aunserver-setup
 ```
 
-Das Web-Passwort gilt für die Anmeldung über Caddy (Logs, Platten, SABnzbd, Bazarr, Recommendarr, PS2GameManager), AdGuard, Beszel, die Servarr-Apps und mit `recommendarr_eigene_anmeldung: true` für die Anmeldeseite von Recommendarr (Caddy fragt dort dann nicht mehr); das Setup trägt es überall ein und schreibt es in die Zugangsübersicht. Bricht der Lauf ab, bleibt das alte Passwort in `secrets/web_password.alt` und der nächste Lauf macht weiter. Erlaubt sind mindestens 8 Zeichen ohne Leerzeichen, Anführungszeichen, `\` und `$`. `sudo aunserver-setup --reconfigure` fragt nur die Grundeinstellungen neu (Vorschlag: die bisherigen), alle übrigen Werte und vorhandene Passwörter bleiben.
+Das Web-Passwort gilt für die Anmeldung über Caddy (Logs, Platten, SABnzbd, Bazarr, Recommendarr, PS2GameManager, Savepoint), AdGuard, Beszel, die Servarr-Apps und mit `recommendarr_eigene_anmeldung: true` für die Anmeldeseite von Recommendarr (Caddy fragt dort dann nicht mehr); das Setup trägt es überall ein und schreibt es in die Zugangsübersicht. Bricht der Lauf ab, bleibt das alte Passwort in `secrets/web_password.alt` und der nächste Lauf macht weiter. Erlaubt sind mindestens 8 Zeichen ohne Leerzeichen, Anführungszeichen, `\` und `$`. `sudo aunserver-setup --reconfigure` fragt nur die Grundeinstellungen neu (Vorschlag: die bisherigen), alle übrigen Werte und vorhandene Passwörter bleiben.
 
 Das Setup prüft die Datei selbst auch: Bei Fehlern (z. B. `emby: ja` statt `true`) bricht es ab, bevor es etwas ändert; unbekannte Namen meldet es als Warnung mit Vorschlag (`caddy_lan_port` – gemeint: `caddy_lan_ports`?). `sudo aunserver-config show --effective` zeigt alle Werte so, wie Ansible sie bekommt, Passwörter verdeckt. Auch `aunserver-update` prüft vor dem Austausch, ob der neue Stand die Datei versteht, und bricht sonst ohne Änderung ab.
 
